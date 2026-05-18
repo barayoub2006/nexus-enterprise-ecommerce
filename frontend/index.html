@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0" />
+<meta name="theme-color" content="#7c82f8" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="https://placehold.co/32x32/7c82f8/ffffff?text=N" />
+<meta name="description" content="NEXUS Enterprise - Premium custom products marketplace" />
+<meta property="og:title" content="NEXUS Enterprise" />
+<meta property="og:description" content="Premium custom products marketplace" />
+<meta property="og:image" content="https://placehold.co/1200x630/090b14/7c82f8?text=NEXUS" />
+<title>NEXUS · Enterprise E-Commerce</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body><div id="app">
+
+<!-- ─── NAVBAR ─── -->
+<nav class="navbar" id="navbar" role="navigation">
+  <div class="container navbar__inner">
+    <a href="#" class="navbar__brand" data-nav="catalog" aria-label="Home">NEXUS</a>
+    <div class="navbar__links" id="navLinks">
+      <a href="#" data-nav="catalog" class="nav-link active">Shop</a>
+      <a href="#" data-nav="cart" class="nav-link" id="navCart">Cart <span class="cart-badge" id="cartBadge">0</span></a>
+      <a href="#" data-nav="wishlist" class="nav-link" id="navWishlist">Wishlist</a>
+      <a href="#" data-nav="dashboard" class="nav-link" id="navDashboard">Dashboard</a>
+      <a href="#" data-nav="admin" class="nav-link" id="navAdmin">Admin</a>
+      <a href="#" data-nav="contact" class="nav-link">Contact</a>
+      <a href="#" data-nav="auth" class="nav-link" id="navAuth">Sign In</a>
+      <a href="#" data-nav="logout" class="nav-link" id="navLogout">Logout</a>
+      <a href="#" data-nav="notifications" class="nav-link" id="navNotif">🔔 <span class="notif-badge" id="notifBadge">0</span></a>
+    </div>
+    <div class="navbar__actions">
+      <span class="nav-currency" id="navCurrency">$</span>
+      <button class="icon-btn battery-saver" id="batterySaver" aria-label="Battery saver">🔋</button>
+      <button class="icon-btn lang-switch" id="langSwitch" aria-label="Language">EN</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Theme">🌙</button>
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<div class="low-stock-banner" id="lowStockBanner" style="display:none">⚠️ Some products are running low on stock — <a href="#" data-nav="admin">View in Admin</a></div>
+<div id="toastContainer" class="toast-container" role="alert" aria-live="polite"></div>
+
+<!-- ═══ AUTH ═══ -->
+<section class="page-section" id="page-auth">
+  <div class="container auth-container">
+    <div class="auth-form" id="authLogin"><h2>Sign In</h2>
+      <form id="loginForm">
+        <div class="form-group"><label>Username or Email</label><input type="text" id="loginUsername" required autocomplete="username" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required autocomplete="current-password" /></div>
+        <div id="login2fa" style="display:none"><div class="form-group"><label>2FA Code</label><input type="text" id="login2faCode" placeholder="000000" maxlength="6" /></div></div>
+        <button type="submit" class="btn btn--primary btn--full">Sign In</button>
+        <p class="auth-switch">No account? <a href="#" id="goToRegister">Register</a></p>
+        <p class="auth-switch"><a href="#" id="goToForgot">Forgot password?</a></p>
+      </form>
+      <div class="auth-msg" id="loginMsg"></div></div>
+    <div class="auth-form" id="authRegister" style="display:none"><h2>Create Account</h2>
+      <form id="registerForm">
+        <div class="form-group"><label>Username</label><input type="text" id="regUsername" required minlength="3" autocomplete="username" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="regEmail" required autocomplete="email" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPassword" required autocomplete="new-password" />
+          <div class="password-strength"><span id="pwBar"></span></div>
+          <div class="password-strength-text" id="pwStrengthText"></div></div>
+        <div class="form-group"><label>Referral Code (optional)</label><input type="text" id="regRef" placeholder="ADMIN001" /></div>
+        <button type="submit" class="btn btn--primary btn--full">Register</button>
+        <p class="auth-switch">Have an account? <a href="#" id="goToLogin">Sign In</a></p>
+      </form>
+      <div class="auth-msg" id="registerMsg"></div></div>
+    <div class="auth-form" id="authForgot" style="display:none"><h2>Reset Password</h2>
+      <form id="forgotForm">
+        <div class="form-group"><label>Email</label><input type="email" id="forgotEmail" required /></div>
+        <button type="submit" class="btn btn--primary btn--full">Send Reset Link</button>
+        <p class="auth-switch"><a href="#" id="backToLogin">Back</a></p>
+      </form>
+      <div class="auth-msg" id="forgotMsg"></div></div>
+    <div class="auth-form" id="authReset" style="display:none"><h2>New Password</h2>
+      <form id="resetForm"><input type="hidden" id="resetToken" />
+        <div class="form-group"><label>New Password</label><input type="password" id="resetPassword" required autocomplete="new-password" /></div>
+        <button type="submit" class="btn btn--primary btn--full">Reset</button>
+      </form>
+      <div class="auth-msg" id="resetMsg"></div></div>
+  </div>
+</section>
+
+<!-- ═══ CATALOG ═══ -->
+<section class="page-section" id="page-catalog">
+  <div class="container">
+    <div class="section-header"><h2 class="section-title" id="catalogTitle">Product Catalog</h2></div>
+    <div class="catalog-controls" id="catalogControls">
+      <input type="text" class="search-input" id="catalogSearch" placeholder="Search products..." aria-label="Search products" />
+      <select class="filter-select" id="catalogCategory"><option value="all">All Categories</option><option>electronics</option><option>apparel</option><option>accessories</option><option>general</option><option>bundle</option></select>
+      <select class="filter-select" id="catalogSort"><option value="created_at">Newest</option><option value="price">Price</option><option value="title">Name</option><option value="sales_count">Bestselling</option><option value="rating">Rating</option></select>
+      <select class="filter-select" id="catalogPrice"><option value="all">Any Price</option><option value="0-25">Under $25</option><option value="25-50">$25–$50</option><option value="50-100">$50–$100</option><option value="100-9999">$100+</option></select>
+      <label class="filter-checkbox"><input type="checkbox" id="catalogInStock" /> In Stock</label>
+      <label class="filter-checkbox"><input type="checkbox" id="catalogFeatured" /> Featured</label>
+    </div>
+    <div class="product-grid" id="productGrid"><div class="shimmer-grid" id="shimmerGrid"><div class="shimmer-card"></div><div class="shimmer-card"></div><div class="shimmer-card"></div><div class="shimmer-card"></div><div class="shimmer-card"></div><div class="shimmer-card"></div></div></div>
+    <div class="pagination" id="catalogPagination" style="display:none"><button class="btn" id="loadMoreBtn">Load More</button></div>
+  </div>
+</section>
+
+<!-- ═══ PRODUCT DETAIL / QUICK VIEW ═══ -->
+<section class="page-section" id="page-product">
+  <div class="container product-detail" id="productDetail"></div>
+</section>
+
+<div class="modal-overlay" id="quickViewModal" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal quick-view-modal" id="quickViewContent"></div>
+</div>
+
+<!-- ═══ COMPARISON ═══ -->
+<section class="page-section" id="page-compare">
+  <div class="container"><div class="section-header"><h2 class="section-title">Product Comparison</h2><button class="btn btn--sm" id="clearCompare">Clear All</button></div>
+    <div class="compare-grid" id="compareGrid"><p style="color:var(--text-secondary)">Add products to compare from the catalog.</p></div></div>
+</section>
+
+<!-- ═══ CART ═══ -->
+<section class="page-section" id="page-cart">
+  <div class="container">
+    <div class="section-header"><h2 class="section-title">Shopping Cart</h2></div>
+    <div id="cartContent"><p style="text-align:center;padding:40px;color:var(--text-secondary)">Loading...</p></div>
+    <div id="checkoutSection" style="display:none"><h3>Checkout</h3>
+      <form id="checkoutForm" class="checkout-form">
+        <div class="form-row"><div class="form-group"><label>Full Name *</label><input type="text" id="coName" required /></div><div class="form-group"><label>Email *</label><input type="email" id="coEmail" required /></div></div>
+        <div class="form-row"><div class="form-group form--wide"><label>Address *</label><input type="text" id="coAddress" required /></div></div>
+        <div class="form-row"><div class="form-group"><label>City *</label><input type="text" id="coCity" required /></div><div class="form-group"><label>State</label><input type="text" id="coState" /></div><div class="form-group"><label>ZIP *</label><input type="text" id="coZip" required /></div></div>
+        <div class="form-row"><div class="form-group"><label>Country</label><input type="text" id="coCountry" value="US" /></div><div class="form-group"><label>Phone</label><input type="tel" id="coPhone" /></div></div>
+        <div class="form-row"><div class="form-group"><label>Currency</label><select id="coCurrency"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="DZD">DZD (د.ج)</option></select></div><div class="form-group"><label>Coupon</label><div class="coupon-input"><input type="text" id="coCoupon" placeholder="WELCOME10" /><button type="button" class="btn btn--sm" id="applyCoupon">Apply</button></div><div id="couponMsg"></div></div></div>
+        <div class="form-row"><div class="form-group"><label>Loyalty Points</label><input type="number" id="coLoyalty" placeholder="0" min="0" /></div><div class="form-group"><label>Payment</label><select id="coPayment"><option value="card">Credit Card</option><option value="stripe">Stripe</option></select></div></div>
+        <h4>Payment Details</h4>
+        <div class="form-row"><div class="form-group form--wide"><label>Cardholder</label><input type="text" id="coCardName" required /></div></div>
+        <div class="form-row"><div class="form-group"><label>Card Number</label><input type="text" id="coCardNumber" placeholder="4111 1111 1111 1111" maxlength="19" required /></div><div class="form-group"><label>Expiry</label><input type="text" id="coCardExpiry" placeholder="MM/YY" maxlength="5" required /></div><div class="form-group"><label>CVV</label><input type="text" id="coCardCvv" placeholder="123" maxlength="4" required /></div></div>
+        <div class="form-actions"><button type="submit" class="btn btn--primary btn--lg" id="placeOrderBtn">Place Order</button></div>
+      </form>
+      <div id="checkoutMsg"></div></div>
+  </div>
+</section>
+
+<!-- ═══ WISHLIST ═══ -->
+<section class="page-section" id="page-wishlist"><div class="container">
+  <div class="section-header"><h2 class="section-title">My Wishlist</h2></div>
+  <div class="product-grid" id="wishlistGrid"><p style="color:var(--text-secondary)">Loading...</p></div></div></section>
+
+<!-- ═══ DASHBOARD ═══ -->
+<section class="page-section" id="page-dashboard"><div class="container">
+  <div class="section-header"><h2 class="section-title">My Dashboard</h2><span id="dashPoints" class="badge">0 pts</span></div>
+  <div class="dash-tabs">
+    <button class="btn dash-tab active" data-dtab="orders">Orders</button>
+    <button class="btn dash-tab" data-dtab="returns">Returns</button>
+    <button class="btn dash-tab" data-dtab="rewards">Rewards</button>
+    <button class="btn dash-tab" data-dtab="affiliate">Affiliate</button>
+    <button class="btn dash-tab" data-dtab="alerts">Price Alerts</button>
+    <button class="btn dash-tab" data-dtab="profile">Profile</button>
+    <button class="btn dash-tab" data-dtab="security">Security</button>
+  </div>
+  <div class="dash-content" id="dashOrders"></div>
+  <div class="dash-content" id="dashReturns" style="display:none"></div>
+  <div class="dash-content" id="dashRewards" style="display:none"></div>
+  <div class="dash-content" id="dashAffiliate" style="display:none"></div>
+  <div class="dash-content" id="dashAlerts" style="display:none"></div>
+  <div class="dash-content" id="dashProfile" style="display:none">
+    <form id="profileForm" class="profile-form">
+      <div class="form-row"><div class="form-group"><label>Username</label><input type="text" id="profUsername" /></div><div class="form-group"><label>Email</label><input type="email" id="profEmail" /></div></div>
+      <div class="form-row"><div class="form-group"><label>Avatar URL</label><input type="url" id="profAvatar" /></div><div class="form-group"><label>Currency</label><select id="profCurrency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="DZD">DZD</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Language</label><select id="profLocale"><option value="en">English</option><option value="ar">العربية</option></select></div></div>
+      <h4>Change Password</h4>
+      <div class="form-row"><div class="form-group"><label>Current PW</label><input type="password" id="profCurPw" /></div><div class="form-group"><label>New PW</label><input type="password" id="profNewPw" /></div></div>
+      <button type="submit" class="btn btn--primary">Save Changes</button>
+    </form>
+    <div id="profileMsg"></div></div>
+  <div class="dash-content" id="dashSecurity" style="display:none">
+    <h4>Two-Factor Authentication</h4>
+    <button class="btn btn--primary" id="setup2faBtn">Setup 2FA</button>
+    <div id="qrcodeContainer" style="display:none"><img id="qrcodeImg" alt="2FA QR Code" /><br /><button class="btn btn--sm" id="verify2faBtn">I've scanned it</button></div>
+    <div id="verify2faInput" style="display:none"><div class="form-group"><label>Enter 6-digit code</label><input type="text" id="verify2faCode" maxlength="6" /></div><button class="btn btn--primary btn--sm" id="confirm2faBtn">Verify</button></div>
+    <div id="2faMsg" class="auth-msg"></div>
+    <h4 style="margin-top:20px">Active Sessions</h4>
+    <div id="sessionsList"></div>
+  </div>
+</div></section>
+
+<!-- ═══ NOTIFICATIONS ═══ -->
+<section class="page-section" id="page-notifications"><div class="container">
+  <div class="section-header"><h2 class="section-title">Notifications</h2><button class="btn btn--sm" id="readAllNotif">Mark All Read</button></div>
+  <div id="notificationsList"></div></div></section>
+
+<!-- ═══ ADMIN ═══ -->
+<section class="page-section" id="page-admin"><div class="container">
+  <div class="section-header"><h2 class="section-title">Admin Dashboard</h2><button class="btn btn--sm" id="adminBackupBtn">💾 Backup DB</button></div>
+  <div id="lowStockAdminBanner" class="low-stock-banner" style="display:none"></div>
+  <div class="admin-tabs">
+    <button class="btn admin-tab active" data-atab="analytics">Analytics</button>
+    <button class="btn admin-tab" data-atab="products">Products</button>
+    <button class="btn admin-tab" data-atab="users">Users</button>
+    <button class="btn admin-tab" data-atab="messages">Inbox</button>
+    <button class="btn admin-tab" data-atab="coupons">Coupons</button>
+    <button class="btn admin-tab" data-atab="reviews">Reviews</button>
+    <button class="btn admin-tab" data-atab="returns">Returns</button>
+    <button class="btn admin-tab" data-atab="activity">Activity</button>
+    <button class="btn admin-tab" data-atab="export">Export</button>
+    <button class="btn admin-tab" data-atab="email">Email</button>
+  </div>
+  <div class="admin-panel" id="apanel-analytics">
+    <div class="analytics-grid" id="analyticsGrid"></div>
+    <div style="margin-top:20px"><h4>Revenue (12 months)</h4><canvas id="revenueChart" height="200"></canvas></div>
+  </div>
+  <div class="admin-panel" id="apanel-products" style="display:none">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btn--primary" id="adminAddProduct">+ Add Product</button>
+      <button class="btn" id="adminBulkDiscount">Apply Bulk Discount</button>
+    </div>
+    <div class="admin-form-panel" id="adminProductForm" style="display:none">
+      <h4 id="apFormTitle">Add Product</h4>
+      <form id="apForm"><input type="hidden" id="apId" />
+        <div class="form-row"><div class="form-group"><label>Title *</label><input type="text" id="apTitle" required /></div><div class="form-group"><label>Price ($)</label><input type="number" id="apPrice" step="0.01" /></div></div>
+        <div class="form-row"><div class="form-group"><label>Compare At</label><input type="number" id="apCompare" step="0.01" /></div><div class="form-group"><label>Stock</label><input type="number" id="apStock" /></div></div>
+        <div class="form-row"><div class="form-group"><label>Category</label><select id="apCategory"><option>general</option><option>electronics</option><option>apparel</option><option>accessories</option><option>bundle</option></select></div><div class="form-group"><label>Tags</label><input type="text" id="apTags" placeholder="new, sale, premium" /></div></div>
+        <div class="form-row"><div class="form-group form--wide"><label>Image URL</label><input type="url" id="apImage" /></div></div>
+        <div class="form-row"><div class="form-group"><label>Short Desc</label><input type="text" id="apShortDesc" /></div><div class="form-group"><label>Featured</label><label class="filter-checkbox"><input type="checkbox" id="apFeatured" /> Featured Product</label></div></div>
+        <div class="form-row"><div class="form-group"><label>Is Bundle</label><label class="filter-checkbox"><input type="checkbox" id="apIsBundle" /> Bundle</label></div><div class="form-group"><label>Bundle Discount %</label><input type="number" id="apBundleDisc" /></div></div>
+        <div class="form-row"><div class="form-group form--wide"><label>SEO Title</label><input type="text" id="apSeoTitle" /></div></div>
+        <div class="form-row"><div class="form-group form--wide"><label>Description</label><textarea id="apDesc" rows="2"></textarea></div></div>
+        <div class="form-actions"><button type="submit" class="btn btn--primary">Save</button><button type="button" class="btn" id="apCancel">Cancel</button></div>
+      </form></div>
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>ID</th><th>Title</th><th>Price</th><th>Stock</th><th>Cat</th><th>Sold</th><th>Bundle</th><th>Actions</th></tr></thead><tbody id="adminProductsBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-users" style="display:none">
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>2FA</th><th>Points</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="adminUsersBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-messages" style="display:none">
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Reply</th><th>Date</th><th>Actions</th></tr></thead><tbody id="adminMessagesBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-coupons" style="display:none">
+    <button class="btn btn--primary" id="adminAddCoupon">+ Coupon</button>
+    <div class="admin-form-panel" id="adminCouponForm" style="display:none"><h4>Add Coupon</h4>
+      <form id="apCouponForm">
+        <div class="form-row"><div class="form-group"><label>Code</label><input type="text" id="apCouponCode" required /></div><div class="form-group"><label>Discount %</label><input type="number" id="apCouponDiscount" min="1" max="100" /></div></div>
+        <div class="form-row"><div class="form-group"><label>Min Order $</label><input type="number" id="apCouponMin" step="0.01" /></div><div class="form-group"><label>Category Restrict</label><select id="apCouponCat"><option value="">None</option><option>electronics</option><option>apparel</option><option>accessories</option></select></div></div>
+        <div class="form-row"><div class="form-group"><label>Expires</label><input type="date" id="apCouponExpires" /></div><div class="form-group"><label>Usage Limit</label><input type="number" id="apCouponLimit" /></div></div>
+        <div class="form-row"><div class="form-group"><label><input type="checkbox" id="apCouponBundle" /> Bundle Only</label></div></div>
+        <div class="form-actions"><button type="submit" class="btn btn--primary">Create</button><button type="button" class="btn" id="apCouponCancel">Cancel</button></div>
+      </form></div>
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>Code</th><th>%</th><th>Min</th><th>Cat Restrict</th><th>Used</th><th>Limit</th><th>Expires</th><th>Active</th><th>Actions</th></tr></thead><tbody id="adminCouponsBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-reviews" style="display:none">
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>ID</th><th>Product</th><th>User</th><th>Rating</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead><tbody id="adminReviewsBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-returns" style="display:none">
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>ID</th><th>Order</th><th>User</th><th>Reason</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="adminReturnsBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-activity" style="display:none">
+    <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>User</th><th>Action</th><th>Details</th><th>IP</th><th>Date</th></tr></thead><tbody id="adminActivityBody"></tbody></table></div>
+  </div>
+  <div class="admin-panel" id="apanel-export" style="display:none">
+    <p>Download CSV:</p><div class="form-actions">
+      <button class="btn export-btn" data-type="products">Products</button>
+      <button class="btn export-btn" data-type="orders">Orders</button>
+      <button class="btn export-btn" data-type="users">Users</button>
+      <button class="btn export-btn" data-type="reviews">Reviews</button>
+    </div></div>
+  <div class="admin-panel" id="apanel-email" style="display:none">
+    <h4>Send Newsletter</h4>
+    <form id="bulkEmailForm"><div class="form-group"><label>Subject</label><input type="text" id="bulkSubject" required /></div>
+      <div class="form-group"><label>Body</label><textarea id="bulkBody" rows="4" required></textarea></div>
+      <button type="submit" class="btn btn--primary">Send to Subscribers</button>
+    </form><div id="bulkEmailMsg"></div></div>
+</div></section>
+
+<!-- ═══ CONTACT ═══ -->
+<section class="page-section contact-section" id="page-contact"><div class="container">
+  <div class="section-header"><h2 class="section-title">Contact Us</h2></div>
+  <form class="contact-form" id="contactForm">
+    <div class="form-row"><div class="form-group"><label>Name *</label><input type="text" id="cName" required /></div><div class="form-group"><label>Email *</label><input type="email" id="cEmail" required /></div></div>
+    <div class="form-row"><div class="form-group form--wide"><label>Subject</label><input type="text" id="cSubject" /></div></div>
+    <div class="form-row"><div class="form-group form--wide"><label>Message *</label><textarea id="cMessage" rows="4" required></textarea></div></div>
+    <button type="submit" class="btn btn--primary">Send</button>
+  </form>
+  <div class="contact-feedback" id="contactFeedback"></div>
+</div></section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer"><div class="container">
+  <div class="footer__links"><a href="#" data-nav="catalog">Shop</a><a href="#" data-nav="contact">Contact</a><a href="#" data-nav="auth">Sign In</a></div>
+  <p>&copy; <span id="footerYear"></span> NEXUS Enterprises v2. All rights reserved.</p>
+</div></footer>
+
+<!-- ═══ CHAT WIDGET ═══ -->
+<div class="chat-widget" id="chatWidget">
+  <button class="chat-toggle" id="chatToggle">💬</button>
+  <div class="chat-panel" id="chatPanel" style="display:none">
+    <div class="chat-header">Live Chat <button class="chat-close" id="chatClose">✕</button></div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-area"><input type="text" id="chatInput" placeholder="Type a message..." /><button class="btn btn--sm btn--primary" id="chatSend">Send</button></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="main.js"></script>
+</body></html>

@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    ports: ['5000:5000']
+    env:
+      DB_ENGINE: postgresql
+      DATABASE_URL: postgresql://nexus:nexuspass@db:5432/nexus
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      STRIPE_KEY: ${STRIPE_KEY:-sk_test_placeholder}
+    depends_on: [db, redis]
+    volumes: ['./backend:/app','./frontend/uploads:/app/uploads']
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    env:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexuspass
+      POSTGRES_DB: nexus
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+volumes: { pgdata: }
